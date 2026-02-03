@@ -17,15 +17,20 @@ function updateBlockedSites(sites) {
       },
       () => {
         const newRules = sites.map((domain, index) => ({
-          id: 1000 + index,
-          priority: 1,
+          id: index + 1,
           action: {
             type: 'redirect',
             redirect: { extensionPath: '/blocked.html' },
           },
           condition: {
             requestDomains: [domain],
-            resourceTypes: ['main_frame'],
+            resourceTypes: [
+              'main_frame',
+              'sub_frame',
+              'media',
+              'script',
+              'xmlhttprequest',
+            ],
           },
         }));
 
@@ -40,5 +45,18 @@ function loadBlockedSites() {
     if (!blockedSites) return;
     if (!blockedSites.length) return;
     updateBlockedSites(blockedSites);
+  });
+}
+
+function reloadBlockedTabs(domains) {
+  chrome.tabs.query({}, (tabs) => {
+    const tabsToReload = tabs.filter((tab) => {
+      const url = new URL(tab.url);
+      return domains.some((d) => url.hostname.endsWith(d));
+    });
+
+    tabsToReload.forEach((tab) =>
+      chrome.tabs.reload(tab.id, { bypassCache: true })
+    );
   });
 }

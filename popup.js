@@ -7,13 +7,12 @@ chrome.storage.sync.get('blockedSites', ({ blockedSites }) => {
 
 saveBtn.addEventListener('click', () => {
   const sites = sitesInput.value
+    .trim()
     .split('\n')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
 
-  chrome.storage.sync.set({ blockedSites: sites }, () => {
-    chrome.runtime.sendMessage({ type: 'updateBlockedSites', sites }, () => {
-      if (chrome.runtime.lastError) console.error(chrome.runtime.lastError);
-    });
-  });
+  chrome.storage.sync.set({ blockedSites: sites }, () =>
+    chrome.runtime.sendMessage({ type: 'updateBlockedSites', sites })
+  );
 });
